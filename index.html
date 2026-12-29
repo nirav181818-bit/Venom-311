@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https: wss://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<title>VENOM V3 | AI Command Center</title>
+<style>
+:root{--bg:#05070f;--card:#0e1428;--line:rgba(140,165,255,.18);--text:#f3f6ff;--muted:#98a6c8;--c:#39e7ff;--c2:#8b6cff;--gold:#ffcf73;--green:#4ff0b0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,"Noto Sans Gujarati",sans-serif;color:var(--text);min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#04202b 0,#01070b 45%,#000 75%) fixed}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.15)}button:active{transform:scale(.96)}button:disabled{opacity:.5}
+.hidden{display:none!important}
+.shell{max-width:1400px;margin:auto;padding:6px;display:grid;gap:10px}
+.glass{position:relative;padding:10px 4px;min-width:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px}
+h1{font-size:20px}h1 span{color:var(--c)}
+h1,h2,h3,nav button,.chat-head b,#clock,small{font-family:ui-monospace,"Roboto Mono",Menlo,monospace;letter-spacing:2px}
+h1,h2{font-weight:300}
+h3{font-size:12px;color:var(--c);margin-bottom:10px}
+small,.muted{color:var(--muted);font-size:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{padding:10px 14px;border-radius:30px;background:#2fe6ff0d;border:1px solid #2fe6ff44;font-size:13px}
+.btn.main{background:var(--c);color:#05070f;font-weight:800;box-shadow:0 0 14px rgba(57,231,255,.45)}
+.btn.danger{color:#ff8d8d}
+#clock{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:2px;overflow-x:auto;position:sticky;top:0;z-index:5;scrollbar-width:none}
+nav.glass{position:sticky;background:#000d;border-bottom:1px solid #2fe6ff33;padding:8px}
+nav button{flex:1 0 auto;padding:11px 15px;background:none;font-size:12px;color:var(--tab,#2fe6ff)}
+nav button.active{color:#fff;box-shadow:inset 0 -2px var(--tab,#2fe6ff);text-shadow:0 0 10px var(--tab,#2fe6ff)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:10px;align-items:start}
+canvas{display:block;width:100%;height:100%}
+.reactor{position:relative;width:100%;max-width:720px;aspect-ratio:1;margin:auto}
+.reactor>canvas{position:absolute;inset:0}
+.title{text-align:center;margin:14px 0}.title h2{font-size:30px;letter-spacing:14px;color:#dffbff;text-shadow:0 0 18px #2fe6ff;padding-left:14px}
+#agentCards{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 0;margin:6px 0 24px}
+.orb{width:50%;max-width:320px;background:none;text-align:center}
+.orb canvas{aspect-ratio:1;width:100%;height:auto}
+.orb b{display:block;font:600 14px ui-monospace,monospace;letter-spacing:5px;color:var(--a)}
+.orb span{font-size:10px;color:var(--muted)}
+.orb em{display:block;font:600 10px ui-monospace,monospace;letter-spacing:2px;font-style:normal;margin-top:4px;color:var(--muted)}
+.orb em.work{color:var(--gold);animation:blink 1s infinite alternate}.orb em.done{color:var(--green)}.orb em.fail{color:#ff8d8d}
+@keyframes blink{to{opacity:.3}}
+.gauges{display:flex;justify-content:space-around;margin-top:8px}
+.gauge{width:92px;height:92px;border-radius:50%;display:grid;place-content:center;text-align:center;position:relative}
+.gauge::before,.gauge::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#2fe6ff;border-left-color:#2fe6ff88;animation:spin 7s linear infinite}
+.gauge::after{inset:7px;border:1px dashed #2fe6ff66;animation-duration:18s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gauge b{font:300 24px ui-monospace,monospace;color:#8ff4ff}.gauge small{font-size:8px}
+#chatView{--a:#39e7ff;--d:#06384a;border-radius:28px;padding:12px;background:radial-gradient(ellipse at 50% 0,var(--d),transparent 75%),linear-gradient(var(--d),#000 140%)}
+.holo{position:relative;height:min(92vw,380px);margin-bottom:8px}
+.holo canvas{position:absolute;inset:0}
+.chat-head{display:flex;gap:12px;align-items:center;justify-content:center;padding:0 0 6px;border-bottom:1px solid var(--a)}
+.chat-head b{color:var(--a);font-size:20px;letter-spacing:6px}
+.chat-head .btn{margin-left:auto;color:var(--a);background:none}
+#messages{height:42vh;min-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px 2px}
+.msg{max-width:86%;padding:12px 14px;border-radius:18px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
+.msg strong{display:block;font-size:11px;opacity:.75;letter-spacing:1px}
+.msg.user-message{align-self:flex-end;background:var(--a);color:#05070f;border-bottom-right-radius:3px}
+.msg.assistant-message{align-self:flex-start;background:var(--d);border:1px solid var(--a);border-bottom-left-radius:3px}
+.msg.system-message{align-self:center;background:#05070fcc;border:1px dashed var(--a);font-size:12px}
+form.line{display:flex;gap:8px}
+input,select{width:100%;min-width:0;background:#000a;border:1px solid #2fe6ff33;border-radius:24px;padding:11px;outline:0;font-size:14px}
+input:focus,select:focus{border-color:var(--c)}
+#chatForm .btn{background:var(--a);color:#05070f;font-weight:800}
+.providers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.prov{padding:13px;border-left:2px solid #2fe6ff66;display:grid;gap:8px}
+.ok{color:var(--green)}.bad{color:#ff8d8d}
+aside{display:grid;gap:10px}
+aside .glass{border-top:1px solid #2fe6ff33}
+.task{display:flex;gap:8px;align-items:center;padding:7px 0;font-size:13px}
+.task input{width:auto}.task span{flex:1;overflow-wrap:anywhere}.task.done span{text-decoration:line-through;opacity:.5}
+.task button{background:none;color:#ff8d8d}
+#log p{font-size:11px;color:var(--muted);border-left:2px solid var(--c);padding-left:8px;margin-top:8px}
+#command{--a:#2fe6ff;--d:#06303a;max-width:720px;margin:0 auto 22px;border-top:1px solid #2fe6ff44;padding-top:12px}
+#mgrLog{max-height:45vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#planBox{display:grid;gap:6px;margin-bottom:10px;font-size:13px}#planBox:empty{display:none}
+#planBox p{border-left:2px solid var(--a);padding-left:8px}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}#clock{display:none}}
+@media(prefers-reduced-motion:reduce){.gauge::before,.gauge::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="glass">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39e7ff"/><stop offset="1" stop-color="#8b6cff"/></linearGradient></defs><path d="M50 3 91 27v46L50 97 9 73V27Z" fill="#0b1230" stroke="url(#g)" stroke-width="5"/><path d="M27 30 50 75 73 30 60 30 50 51 40 30Z" fill="url(#g)"/></svg>
+    <div><h1>VENOM <span>V3</span></h1><small>AUTONOMOUS AI ENGINE</small></div>
+  </div>
+  <div class="row">
+    <span id="vaultState" class="muted"></span>
+    <button id="voiceBtn" class="btn">🎙 Live</button>
+    <button id="speakBtn" class="btn">🔊 Read</button>
+    <span id="clock"></span>
+  </div>
+</header>
+<nav id="nav" class="glass"></nav>
+<div class="layout">
+<main class="glass">
+  <section id="managerView">
+    <div class="reactor"><canvas id="heroCanvas" data-shape="venom" data-color="#2fe6ff"></canvas></div>
+    <div class="title"><h2>VENOM</h2><small>AUTONOMOUS AGENT • ONLINE</small></div>
+    <div id="command">
+      <h3>◈ VENOM COMMAND • MAIN AGENT</h3>
+      <div id="mgrLog"></div>
+      <div id="planBox"></div>
+      <form id="mgrForm" class="line"><input id="mgrInput" placeholder="VENOM ને લક્ષ્ય આપો અથવા પૂછો: કોણ શું કરે છે?" autocomplete="off" required><button class="btn main" id="mgrSend">➤</button></form>
+    </div>
+    <div id="agentCards"></div>
+    <div class="gauges">
+      <div class="gauge"><b>05</b><small>AGENTS</small></div>
+      <div class="gauge"><b id="activeCount">00</b><small>TASKS</small></div>
+      <div class="gauge"><b id="keyCount">🔒</b><small>API KEYS</small></div>
+    </div>
+  </section>
+  <section id="chatView" class="hidden">
+    <div class="holo"><canvas id="chatCanvas" data-shape="jarvis" data-color="#38DDF5"></canvas></div>
+    <div class="chat-head">
+      <div><b id="agentName"></b><br><small id="agentRole"></small></div>
+      <button id="clearChat" class="btn">Clear</button>
+    </div>
+    <div id="messages"></div>
+    <form id="chatForm" class="line">
+      <input id="messageInput" placeholder="તમારો આદેશ અહીં લખો..." autocomplete="off" required>
+      <button class="btn" id="sendBtn">SEND ➤</button>
+    </form>
+  </section>
+  <section id="vaultView" class="hidden">
+    <h3>🔐 API VAULT</h3>
+    <p class="muted" id="vaultHelp"></p>
+    <form id="lockForm" style="display:grid;gap:8px;max-width:420px;margin-top:12px">
+      <input type="password" id="pass" placeholder="પાસવર્ડ (ઓછામાં ઓછા 8 અક્ષર)" minlength="8" required autocomplete="new-password">
+      <input type="password" id="pass2" placeholder="પાસવર્ડ ફરી લખો" autocomplete="new-password">
+      <button class="btn main" id="unlockBtn"></button>
+    </form>
+    <div id="vaultOpen" class="hidden">
+      <div class="providers" id="providers"></div>
+      <div class="row"><button id="saveVault" class="btn main">💾 Save અને Lock</button><button id="closeVault" class="btn">✕ Save વગર બંધ કરો</button></div>
+    </div>
+    <button id="lockNow" class="btn danger hidden">⛔ Agents પણ બંધ કરો (પૂરું Lock)</button>
+    <p id="vaultMsg" style="margin:10px 0"></p>
+    <button id="resetVault" class="btn danger">Vault delete કરો (પાસવર્ડ ભૂલી ગયા હો તો)</button>
+  </section>
+</main>
+<aside>
+  <div class="glass"><h3>TO-DO SYSTEM</h3>
+    <form id="taskForm" class="line"><input id="taskInput" placeholder="નવું કામ લખો..." required><button class="btn main">+</button></form>
+    <div id="taskList"></div>
+  </div>
+  <div class="glass"><h3>ACTIVITY LOG</h3><div id="log"></div></div>
+</aside>
+</div>
+</div>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+<script src="manager.js"></script>
+<script src="phone.js"></script>
+<script src="studio.js"></script>
+<script src="webpro2.js"></script>
+<script src="project.js"></script>
+<script src="workflow.js"></script>
+<script src="venom-plus.js"></script>
+<script src="onechat.js"></script>
+<script src="move-orb.js"></script>
+<script src="learn.js"></script>
+<script src="vision.js"></script>
+<script src="research.js"></script>
+<script src="proactive.js"></script>
+<script src="flow.js"></script>
+<div id="cl-slot"></div>
+<script src="coding-lab.js"></script>
+<script src="project-manager.js"></script>
+<script src="documents.js"></script>
+<script src="chat-theme.js"></script>
+<script src="data-analyst.js"></script>
+<script src="home-clean.js"></script>
+</body>
+</html>
